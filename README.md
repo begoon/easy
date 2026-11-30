@@ -145,6 +145,23 @@ Limits: programs can grow to the 4 GiB WebAssembly maximum (browsers, especially
 
 `just playground` rebuilds the bundles (`docs/playground.js`, `docs/compile-worker.js`, `docs/run-worker.js`) and serves `docs/` on http://localhost:8000.
 
+## VS Code extension
+
+[Easy](https://marketplace.visualstudio.com/items?itemName=alexander-demin.easy-lang) on the Visual Studio Marketplace adds Easy support to VS Code:
+
+- syntax highlighting;
+- compile errors underlined as you type;
+- hover showing the declaration of a variable, function, procedure, type or builtin, resolved through nested scopes;
+- go to definition.
+
+```sh
+code --install-extension alexander-demin.easy-lang
+```
+
+[<img src="vscode/images/highlighting.png" width="600">](vscode/images/highlighting.png)
+
+The extension lives in [vscode/](vscode/) and is built on this compiler rather than a copy of it. Its TextMate grammar is generated from the keyword and builtin lists that `easyc.ts` exports. Its language server bundles `easyc.ts` and runs the real compiler on every change. `just test-vscode` (run in CI) colours every test program and checks each character against the compiler's tokens, and checks that the server reports an error exactly when the compiler rejects a program. See [vscode/README.md](vscode/README.md) for details and `just release-vscode` for publishing.
+
 ## Examples
 
 Get a feel for the compiler, and run `just life` to play the Convey's Game of Life in the console.
@@ -182,5 +199,4 @@ As I mentioned at the beginning, this is a purely educational project where I wa
 ## Related
 
 - [easy-cot.yaml](easy-cot.yml) - syntax highlighting for Easy for the macOS "cot" editor
-- <https://github.com/begoon/easy-vscode> - a VSCode extension for Easy syntax highlighting
-- <https://github.com/begoon/easy-lsp> - a prototype of the VSCode LSP for Easy (proof of concept)
+- <https://github.com/begoon/easy-vscode> and <https://github.com/begoon/easy-lsp> - the earlier syntax highlighting extension and LSP prototype, now archived and replaced by the [VS Code extension](#vs-code-extension)
