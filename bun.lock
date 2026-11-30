@@ -3,11 +3,9 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "dependencies": {
-        "@types/node": "^24.5.2",
-      },
       "devDependencies": {
         "@bjorn3/browser_wasi_shim": "0.4.2",
+        "@types/node": "^24.5.2",
         "@yowasp/clang": "21.1.4-3",
       },
     },
