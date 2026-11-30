@@ -7,3 +7,5 @@ bun.lock
 *.vsix
 src/**
 test-lsp.ts
+images/**
+!images/icon.png

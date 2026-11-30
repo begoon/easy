@@ -1,10 +1,15 @@
 {
   "name": "easy-lang",
   "displayName": "Easy",
-  "description": "Syntax highlighting, diagnostics, hover and go-to-definition for Easy, the language of Wetherell's 'Etudes for Programmers' (1978).",
-  "version": "0.1.0",
+  "description": "Syntax highlighting, compile errors as you type, hover and go to definition for Easy, the teaching language of Wetherell's 'Etudes for Programmers' (1978).",
+  "version": "0.1.1",
   "private": true,
   "publisher": "alexander-demin",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1b2438",
+    "theme": "dark"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -21,7 +26,10 @@
   "keywords": [
     "easy",
     "etudes-for-programmers",
-    "wetherell"
+    "wetherell",
+    "compiler",
+    "algol",
+    "teaching"
   ],
   "main": "./out/extension.js",
   "activationEvents": [
@@ -62,5 +70,8 @@
     "vscode-languageserver-textdocument": "^1.0.16",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.3.0"
+  },
+  "bugs": {
+    "url": "https://github.com/begoon/easy/issues"
   }
 }
