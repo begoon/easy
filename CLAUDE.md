@@ -54,13 +54,13 @@ CLI is invoked as `easyc` (or `npx @begoon/easyc`).
   npmjs.com trusted publisher names `begoon/easy` + `publish.yml`, so
   renaming the workflow breaks publishing. `--access public` stays because
   scoped packages default to private.
-- Releases are **staged**: the trusted publisher allows only `npm stage
-  publish`, so the upload returns HTTP 202 and the version is not live
-  until the owner approves it on npmjs.com with 2FA (OIDC cannot approve).
-  A green workflow therefore does not mean published; check
-  `npm view @begoon/easyc version --prefer-online` after approval. To
-  publish directly instead, recreate the trusted publisher with "npm
-  publish" ticked under Allowed actions (connections cannot be edited).
+- Releases go **live directly**: the trusted publisher (`npm trust list
+  @begoon/easyc`) allows both `publish` and `stage publish`, with no
+  environment set, and the workflow runs `npm publish`. A green run means
+  the version is on npm (`npm view @begoon/easyc version --prefer-online`).
+  To hold releases for 2FA approval instead, switch the workflow to
+  `npm stage publish` (npm answers 202 and the version waits on
+  npmjs.com); OIDC cannot approve.
 
 ## Playground architecture
 
