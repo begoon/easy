@@ -6,9 +6,9 @@ name: publish
 # provenance automatically. The trusted publisher on npmjs.com must name
 # this file, publish.yml, exactly.
 #
-# The trusted publisher allows staged publishing only: npm answers 202 and
-# holds the version until the owner approves it on npmjs.com with 2FA. A
-# green run means "staged", not "live".
+# The trusted publisher allows both `publish` and `stage publish`, with no
+# environment set. `npm publish` makes the version live at once; switch to
+# `npm stage publish` to hold releases for approval on npmjs.com with 2FA.
 
 on:
     push:
