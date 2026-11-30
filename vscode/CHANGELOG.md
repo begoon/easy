@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- New icon: the Easy logo, an E of three 1970s stripes (burnt orange,
+  mustard, teal) on brown, with a matching Marketplace banner. The source
+  is `images/icon.svg`.
+
 ## 0.1.1
 
 - Real literals stop before a following operator: `1.5+2.0` is two numbers
