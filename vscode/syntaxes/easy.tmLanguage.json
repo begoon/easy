@@ -1,0 +1,199 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "Easy",
+    "scopeName": "source.easy",
+    "patterns": [
+        {
+            "include": "#comments"
+        },
+        {
+            "include": "#strings"
+        },
+        {
+            "include": "#numbers"
+        },
+        {
+            "include": "#declarations"
+        },
+        {
+            "include": "#labels"
+        },
+        {
+            "include": "#calls"
+        },
+        {
+            "include": "#words"
+        },
+        {
+            "include": "#operators"
+        }
+    ],
+    "repository": {
+        "comments": {
+            "patterns": [
+                {
+                    "include": "#block-comment"
+                },
+                {
+                    "name": "comment.line.double-slash.easy",
+                    "match": "//.*$"
+                }
+            ]
+        },
+        "block-comment": {
+            "name": "comment.block.easy",
+            "begin": "/\\*",
+            "end": "\\*/",
+            "patterns": [
+                {
+                    "include": "#block-comment"
+                }
+            ]
+        },
+        "strings": {
+            "name": "string.quoted.double.easy",
+            "begin": "\"",
+            "end": "\"(?!\")",
+            "patterns": [
+                {
+                    "name": "constant.character.escape.easy",
+                    "match": "\"\""
+                }
+            ]
+        },
+        "numbers": {
+            "patterns": [
+                {
+                    "name": "constant.numeric.float.easy",
+                    "match": "\\b\\d+[.eE][\\d+\\-eE]*"
+                },
+                {
+                    "name": "constant.numeric.integer.easy",
+                    "match": "\\b\\d+\\b"
+                }
+            ]
+        },
+        "declarations": {
+            "patterns": [
+                {
+                    "match": "\\b(FUNCTION|PROCEDURE)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.easy"
+                        },
+                        "2": {
+                            "name": "entity.name.function.easy"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b(PROGRAM)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.easy"
+                        },
+                        "2": {
+                            "name": "entity.name.type.program.easy"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b(TYPE)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.easy"
+                        },
+                        "2": {
+                            "name": "entity.name.type.easy"
+                        }
+                    }
+                }
+            ]
+        },
+        "labels": {
+            "match": "^\\s*(?!(?:ARRAY|BEGIN|BOOLEAN|BY|CALL|CASE|DECLARE|DO|ELSE|END|EXIT|EXTERNAL|FALSE|FI|FIELD|FOR|FUNCTION|IF|INPUT|INTEGER|IS|MOD|NAME|NOT|OF|OTHERWISE|OUTPUT|PROCEDURE|PROGRAM|REAL|REPEAT|REPENT|RETURN|SELECT|SET|STRING|STRUCTURE|THEN|TO|TRUE|TYPE|WHILE|XOR)\\b)([A-Za-z_][A-Za-z0-9_]*)\\s*(:)(?!=)",
+            "captures": {
+                "1": {
+                    "name": "entity.name.label.easy"
+                },
+                "2": {
+                    "name": "punctuation.separator.label.easy"
+                }
+            }
+        },
+        "calls": {
+            "patterns": [
+                {
+                    "match": "\\b(CALL)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.easy"
+                        },
+                        "2": {
+                            "name": "entity.name.function.easy"
+                        }
+                    }
+                },
+                {
+                    "match": "\\b(REPEAT|REPENT)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.easy"
+                        },
+                        "2": {
+                            "name": "entity.name.label.easy"
+                        }
+                    }
+                },
+                {
+                    "name": "support.function.builtin.easy",
+                    "match": "\\b(?:CHARACTER|FIX|FLOAT|FLOOR|LENGTH|SUBSTR)\\b"
+                },
+                {
+                    "name": "entity.name.function.easy",
+                    "match": "\\b(?!(?:ARRAY|BEGIN|BOOLEAN|BY|CALL|CASE|DECLARE|DO|ELSE|END|EXIT|EXTERNAL|FALSE|FI|FIELD|FOR|FUNCTION|IF|INPUT|INTEGER|IS|MOD|NAME|NOT|OF|OTHERWISE|OUTPUT|PROCEDURE|PROGRAM|REAL|REPEAT|REPENT|RETURN|SELECT|SET|STRING|STRUCTURE|THEN|TO|TRUE|TYPE|WHILE|XOR)\\b)[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+                }
+            ]
+        },
+        "words": {
+            "patterns": [
+                {
+                    "name": "storage.type.easy",
+                    "match": "\\b(?:BOOLEAN|INTEGER|REAL|STRING)\\b"
+                },
+                {
+                    "name": "constant.language.boolean.easy",
+                    "match": "\\b(?:FALSE|TRUE)\\b"
+                },
+                {
+                    "name": "keyword.operator.word.easy",
+                    "match": "\\b(?:MOD|NOT|XOR)\\b"
+                },
+                {
+                    "name": "keyword.control.easy",
+                    "match": "\\b(?:ARRAY|BEGIN|BY|CALL|CASE|DECLARE|DO|ELSE|END|EXIT|EXTERNAL|FI|FIELD|FOR|FUNCTION|IF|INPUT|IS|NAME|OF|OTHERWISE|OUTPUT|PROCEDURE|PROGRAM|REPEAT|REPENT|RETURN|SELECT|SET|STRUCTURE|THEN|TO|TYPE|WHILE)\\b"
+                },
+                {
+                    "name": "variable.other.easy",
+                    "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+                }
+            ]
+        },
+        "operators": {
+            "patterns": [
+                {
+                    "name": "keyword.operator.assignment.easy",
+                    "match": ":="
+                },
+                {
+                    "name": "keyword.operator.easy",
+                    "match": "\\|\\||<>|<=|>=|[-+*/|&=<>]"
+                },
+                {
+                    "name": "punctuation.separator.easy",
+                    "match": "[;,:.]"
+                }
+            ]
+        }
+    }
+}

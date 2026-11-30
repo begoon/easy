@@ -1,0 +1,66 @@
+{
+  "name": "easy-lang",
+  "displayName": "Easy",
+  "description": "Syntax highlighting, diagnostics, hover and go-to-definition for Easy, the language of Wetherell's 'Etudes for Programmers' (1978).",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "alexander-demin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/begoon/easy.git",
+    "directory": "vscode"
+  },
+  "homepage": "https://github.com/begoon/easy/tree/main/vscode",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "easy",
+    "etudes-for-programmers",
+    "wetherell"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:easy"
+  ],
+  "scripts": {
+    "build": "bun build src/extension.ts src/server.ts --target=node --format=cjs --outdir=out --external vscode --minify-syntax --minify-whitespace",
+    "vscode:prepublish": "bun run build",
+    "generate": "bun grammar.ts",
+    "test": "bun grammar.ts --check && bun test-grammar.ts && bun run build && bun test-lsp.ts"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "easy",
+        "aliases": [
+          "Easy",
+          "easy"
+        ],
+        "extensions": [
+          ".easy"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "easy",
+        "scopeName": "source.easy",
+        "path": "./syntaxes/easy.tmLanguage.json"
+      }
+    ]
+  },
+  "devDependencies": {
+    "@types/vscode": "1.85.0",
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.16",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.0"
+  }
+}

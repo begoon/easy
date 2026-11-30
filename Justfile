@@ -15,6 +15,29 @@ update:
 test-compiler:
     bun run test.ts
 
+# Regenerate the VS Code grammar (vscode/syntaxes) from easyc.ts.
+vscode-grammar:
+    cd vscode && bun install --frozen-lockfile && bun grammar.ts
+
+# The grammar must be current and colour every test program as the lexer
+# tokenises it; the language server must agree with the compiler.
+# Test the VS Code grammar and language server against the compiler.
+test-vscode:
+    cd vscode && bun install --frozen-lockfile && bun run test
+
+# The .vsix is attached to the workflow run for trying out.
+# Dry run of the Marketplace workflow on main: test and package.
+package-vscode:
+    gh workflow run publish-vscode.yml --ref main
+
+# Set the new version in vscode/package.json and push it to main first.
+# Publish vscode/ to the Marketplace through trusted publishing (OIDC).
+release-vscode:
+    test "$(git branch --show-current)" = main || (echo "release from main" >&2; exit 1)
+    git diff --quiet && git diff --cached --quiet || (echo "commit or stash changes first" >&2; exit 1)
+    git fetch -q origin main && test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || (echo "push main first" >&2; exit 1)
+    gh workflow run publish-vscode.yml --ref main -f publish=true
+
 # Golden tests through the playground's in-WebAssembly clang + WASI shim.
 test-wasm *NAMES:
     bun test-wasm.ts {{ NAMES }}

@@ -755,6 +755,22 @@ var KEYWORDS = new Set([
   "MOD",
   "XOR"
 ]);
+var STATEMENTS = new Set([
+  "SET",
+  "CALL",
+  "IF",
+  "RETURN",
+  "EXIT",
+  "INPUT",
+  "OUTPUT",
+  "FOR",
+  "SELECT",
+  "REPEAT",
+  "REPENT",
+  "BEGIN",
+  ";"
+]);
+var CONTEXTUAL_KEYWORDS = new Set(["TO"]);
 var SYMBOLS = new Set("+ - * / | & ( ) [ ] ; , . : := = <> < <= > >= ||".split(" ").filter(Boolean));
 
 class Context {
@@ -2188,21 +2204,6 @@ class Parser {
   }
   statements_section() {
     const statements = [];
-    const STATEMENTS = new Set([
-      "SET",
-      "CALL",
-      "IF",
-      "RETURN",
-      "EXIT",
-      "INPUT",
-      "OUTPUT",
-      "FOR",
-      "SELECT",
-      "REPEAT",
-      "REPENT",
-      "BEGIN",
-      ";"
-    ]);
     const is_label = () => {
       const current = this.current();
       return current.type === "IDENT" && current.value !== "OTHERWISE" && this.peek().value === ":";
@@ -2606,6 +2607,16 @@ class PROGRAM extends Node {
     return emit(v);
   }
 }
+function builtinFunctions() {
+  return {
+    LENGTH: new BuiltinFunction("LENGTH", new IntegerType),
+    CHARACTER: new BuiltinFunction("CHARACTER", new StringType),
+    SUBSTR: new BuiltinFunction("SUBSTR", new StringType),
+    FIX: new BuiltinFunction("FIX", new IntegerType),
+    FLOAT: new BuiltinFunction("FLOAT", new RealType),
+    FLOOR: new BuiltinFunction("FLOOR", new IntegerType)
+  };
+}
 
 class Compiler {
   context;
@@ -2620,14 +2631,7 @@ class Compiler {
         BOOLEAN: new BooleanType,
         STRING: new StringType
       },
-      functions: {
-        LENGTH: new BuiltinFunction("LENGTH", new IntegerType),
-        CHARACTER: new BuiltinFunction("CHARACTER", new StringType),
-        SUBSTR: new BuiltinFunction("SUBSTR", new StringType),
-        FIX: new BuiltinFunction("FIX", new IntegerType),
-        FLOAT: new BuiltinFunction("FLOAT", new RealType),
-        FLOOR: new BuiltinFunction("FLOOR", new IntegerType)
-      },
+      functions: builtinFunctions(),
       procedures: {},
       variables: {},
       flags: {},
@@ -2684,10 +2688,11 @@ function compileToC(source, filename = "source.easy") {
 `);
   return output.join("");
 }
+var BUILTINS = Object.keys(builtinFunctions());
 if (false) {}
 
 // docs/build-info.ts
-var BUILD_TIME = "2026-11-27 08:04:12";
+var BUILD_TIME = "2026-11-30 16:32:29";
 
 // runtime.c
 var runtime_default = `#if defined(__linux__)
@@ -3146,7 +3151,7 @@ function runWasm(wasm, stdin, onOutput, signal) {
 // docs/highlight-easy.ts
 var TYPES = new Set(["INTEGER", "REAL", "BOOLEAN", "STRING"]);
 var CONSTANTS = new Set(["TRUE", "FALSE"]);
-var BUILTINS = new Set(["LENGTH", "CHARACTER", "SUBSTR", "FIX", "FLOAT"]);
+var BUILTINS2 = new Set(BUILTINS);
 function escHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -3207,7 +3212,7 @@ function highlightEasy(text) {
       emit(i + matchAt(NUMBER, text, i).length, "hl-n");
     } else if (/[A-Za-z_]/.test(c)) {
       const word = matchAt(WORD, text, i);
-      const cls = TYPES.has(word) ? "hl-t" : CONSTANTS.has(word) ? "hl-n" : KEYWORDS.has(word) ? "hl-k" : BUILTINS.has(word) ? "hl-p" : "";
+      const cls = TYPES.has(word) ? "hl-t" : CONSTANTS.has(word) ? "hl-n" : KEYWORDS.has(word) || STATEMENTS.has(word) || CONTEXTUAL_KEYWORDS.has(word) ? "hl-k" : BUILTINS2.has(word) ? "hl-p" : "";
       if (cls)
         emit(i + word.length, cls);
       else
