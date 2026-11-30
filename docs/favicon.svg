@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Easy logo, direction A "Stripes": an E of three 1970s stripes off an upright. -->
+  <rect width="256" height="256" rx="56" fill="#4A2C1A"/>
+  <g transform="translate(17.6 17.6) scale(0.92)">
+    <rect x="40" y="36" width="160" height="40" rx="20" fill="#E0622A"/>
+    <rect x="40" y="100" width="128" height="40" rx="20" fill="#E8A93B"/>
+    <rect x="40" y="164" width="160" height="40" rx="20" fill="#2E7D74"/>
+    <rect x="40" y="36" width="44" height="168" rx="8" fill="#F4EAD5"/>
+  </g>
+</svg>
