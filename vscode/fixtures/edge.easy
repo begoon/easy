@@ -1,0 +1,36 @@
+// Lexical corners the TextMate grammar must colour like the lexer does.
+// Checked by test-grammar.ts only; it does not need to compile.
+PROGRAM Edge:
+  TYPE point IS STRUCTURE FIELD x IS REAL, FIELD y IS REAL END STRUCTURE;
+  DECLARE (s, t) STRING;
+  DECLARE r REAL;
+  DECLARE n INTEGER;
+
+  /* outer /* nested */ still a comment "not a string" 123 */
+  /* spans
+     /* nested
+        over */
+     lines */
+
+  SET s := "say ""hi""";          // doubled quotes inside a string
+  SET t := "a\";                  // no backslash escapes: this string ends here
+  SET s := "/* not a comment */";
+  SET r := 1.5; SET r := 2e10; SET r := 3.25e-4; SET r := 7.;
+  SET n := FLOOR(r) + FIX(r) MOD 3;
+  SET n := LENGTH(s || t);
+  SET s := SUBSTR(s, 1, 2) || CHARACTER(65);
+  SET r := FLOAT(n);
+
+  FUNCTION f(a INTEGER) INTEGER: RETURN a * 2; END FUNCTION f;
+  PROCEDURE p(): OUTPUT "p"; END PROCEDURE p;
+
+  FOR n := 1 TO 10 BY 2 WHILE n < 5 DO OUTPUT n; END FOR;
+  CALL p();
+  again: IF NOT (n <> 0) XOR FALSE THEN SET n := f(n); FI;
+  SELECT n OF
+    CASE (1): OUTPUT "one";
+    OTHERWISE: OUTPUT "other";
+  END SELECT;
+  REPEAT again;
+  REPENT again;
+END PROGRAM Edge;

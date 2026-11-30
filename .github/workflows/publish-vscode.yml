@@ -1,0 +1,66 @@
+name: publish-vscode
+
+# Tests and packages the VS Code extension in vscode/ and, when the publish
+# box is ticked, uploads it to the Visual Studio Marketplace as
+# alexander-demin.easy-lang (see `just release-vscode`).
+#
+# Uses Marketplace trusted publishing: `vsce publish --oidc` exchanges
+# GitHub's OIDC token, so there is no Marketplace token in the repository.
+# The alexander-demin publisher authorizes owner begoon, repository easy and
+# this file, publish-vscode.yml, by name with the environment left empty;
+# renaming the workflow breaks publishing.
+#
+# Without the publish box the run is a dry run: the .vsix is attached to the
+# run as an artifact for trying out with `code --install-extension`.
+
+on:
+    workflow_dispatch:
+        inputs:
+            publish:
+                description: Publish the package to the Marketplace
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+concurrency:
+    group: vscode-publish
+    cancel-in-progress: false
+
+jobs:
+    publish:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+            # test-lsp.ts runs the bundled server under node, as VS Code does.
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 26
+            - name: Compiler tests (compile-only)
+              run: SKIP_RUN=1 bun run test.ts
+            - name: Grammar and language server tests
+              working-directory: vscode
+              run: bun install --frozen-lockfile && bun run test
+            - name: Package the extension
+              working-directory: vscode
+              run: |
+                  version="$(node -p 'require("./package.json").version')"
+                  echo "packaging easy-lang $version"
+                  npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out "$RUNNER_TEMP/easy-lang.vsix"
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: easy-lang-vsix
+                  path: ${{ runner.temp }}/easy-lang.vsix
+                  if-no-files-found: error
+            - name: Publish to the Marketplace
+              if: inputs.publish
+              working-directory: vscode
+              run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$RUNNER_TEMP/easy-lang.vsix"

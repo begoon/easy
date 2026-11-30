@@ -1,0 +1,24 @@
+PROGRAM Hover:
+  TYPE Point IS STRUCTURE FIELD x IS INTEGER, FIELD y IS REAL END STRUCTURE;
+  DECLARE count INTEGER;
+  DECLARE name STRING;
+  DECLARE p Point;
+  DECLARE grid ARRAY [1:3] OF REAL;
+
+  FUNCTION twice(value INTEGER) INTEGER:
+    DECLARE count STRING;
+    SET count := "local";
+    RETURN value * 2;
+  END FUNCTION twice;
+
+  PROCEDURE show(text STRING):
+    OUTPUT text, LENGTH(text);
+  END PROCEDURE show;
+
+  SET count := twice(FLOOR(2.5));
+  SET name := "easy";
+  SET p.x := count;
+  SET grid[1] := 0.5;
+  CALL show(name);
+  OUTPUT count;
+END PROGRAM Hover;

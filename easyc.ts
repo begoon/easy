@@ -136,6 +136,29 @@ const KEYWORDS = new Set([
     "XOR",
 ]);
 
+// Words and symbols that start a statement. REPEAT and REPENT are not in
+// KEYWORDS (they lex as identifiers) but editors colour them as keywords.
+const STATEMENTS = new Set([
+    "SET",
+    "CALL",
+    "IF",
+    "RETURN",
+    "EXIT",
+    "INPUT",
+    "OUTPUT",
+    "FOR",
+    "SELECT",
+    "REPEAT",
+    "REPENT",
+    "BEGIN",
+    ";",
+]);
+
+// Words the parser matches by their text although they are not KEYWORDS:
+// `FOR i := 1 TO n` accepts TO as an identifier. Editors colour them as
+// keywords.
+const CONTEXTUAL_KEYWORDS = new Set(["TO"]);
+
 const SYMBOLS = new Set("+ - * / | & ( ) [ ] ; , . : := = <> < <= > >= ||".split(" ").filter(Boolean));
 
 type Defer = {
@@ -279,6 +302,9 @@ class Token {
     line: number;
     character: number;
     context: Context;
+    // Parser scope the token was consumed in (e.g. "PROGRAM:Main.FUNCTION:f");
+    // set by Parser.eat/accept, used by editors to resolve names.
+    scope?: string;
     constructor(type: string, value: string, line: number, character: number, context: Context) {
         this.type = type;
         this.value = value;
@@ -1507,6 +1533,7 @@ class Parser {
         const kinds = Array.isArray(kind) ? kind : [kind];
         const token = this.current();
         if (kinds.includes(token.type) || kinds.includes(token.value)) {
+            token.scope = this.scope();
             this.i += 1;
             return token;
         }
@@ -1518,6 +1545,7 @@ class Parser {
         const kinds = Array.isArray(kind) ? kind : [kind];
         const token = this.current();
         if (kinds.includes(token.type) || kinds.includes(token.value)) {
+            token.scope = this.scope();
             this.i += 1;
             return token;
         }
@@ -1703,21 +1731,6 @@ class Parser {
 
     statements_section(): Statement[] {
         const statements: Statement[] = [];
-        const STATEMENTS = new Set([
-            "SET",
-            "CALL",
-            "IF",
-            "RETURN",
-            "EXIT",
-            "INPUT",
-            "OUTPUT",
-            "FOR",
-            "SELECT",
-            "REPEAT",
-            "REPENT",
-            "BEGIN",
-            ";",
-        ]);
         const is_label = () => {
             const current = this.current();
             return current.type === "IDENT" && current.value !== "OTHERWISE" && this.peek().value === ":";
@@ -2176,6 +2189,17 @@ class PROGRAM extends Node {
     }
 }
 
+function builtinFunctions(): Record<string, BuiltinFunction> {
+    return {
+        LENGTH: new BuiltinFunction("LENGTH", new IntegerType()),
+        CHARACTER: new BuiltinFunction("CHARACTER", new StringType()),
+        SUBSTR: new BuiltinFunction("SUBSTR", new StringType()),
+        FIX: new BuiltinFunction("FIX", new IntegerType()),
+        FLOAT: new BuiltinFunction("FLOAT", new RealType()),
+        FLOOR: new BuiltinFunction("FLOOR", new IntegerType()),
+    };
+}
+
 class Compiler {
     context: Context;
     lexer!: Lexer;
@@ -2190,14 +2214,7 @@ class Compiler {
                 BOOLEAN: new BooleanType(),
                 STRING: new StringType(),
             },
-            functions: {
-                LENGTH: new BuiltinFunction("LENGTH", new IntegerType()),
-                CHARACTER: new BuiltinFunction("CHARACTER", new StringType()),
-                SUBSTR: new BuiltinFunction("SUBSTR", new StringType()),
-                FIX: new BuiltinFunction("FIX", new IntegerType()),
-                FLOAT: new BuiltinFunction("FLOAT", new RealType()),
-                FLOOR: new BuiltinFunction("FLOOR", new IntegerType()),
-            },
+            functions: builtinFunctions(),
             procedures: {},
             variables: {},
             flags: {},
@@ -2215,8 +2232,14 @@ class Compiler {
 }
 
 export function compileToC(source: string, filename: string = "source.easy"): string {
-    const compiler = new Compiler(new InputText({ text: source, filename }));
+    return generateC(new Compiler(new InputText({ text: source, filename })));
+}
+
+// Parses and generates C with a caller-owned Compiler, so a caller such as
+// the language server can still inspect compiler.context after an error.
+export function generateC(compiler: Compiler): string {
     const context = compiler.context;
+    const source = context.text.text;
 
     const firstLine = source.split(/\r?\n/)[0]?.trim() ?? "";
     if (firstLine.startsWith("//flags ")) {
@@ -2250,7 +2273,11 @@ export function compileToC(source: string, filename: string = "source.easy"): st
     return output.join("");
 }
 
-export { ParseError, LexerError, CompilerError, GenerateError, KEYWORDS };
+// Names of the builtin functions, for editors (playground, VS Code grammar).
+const BUILTINS: readonly string[] = Object.keys(builtinFunctions());
+
+export { ParseError, LexerError, CompilerError, GenerateError, KEYWORDS, STATEMENTS, CONTEXTUAL_KEYWORDS, BUILTINS, Compiler, InputText };
+export type { Token };
 
 export function run(argv: string[]) {
     if (argv.length < 3) {

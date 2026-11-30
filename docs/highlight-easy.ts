@@ -3,11 +3,11 @@
 // string or comment simply runs to the end of the text, so the editor
 // stays coloured while the user is mid-edit.
 
-import { KEYWORDS } from "../easyc.ts";
+import { BUILTINS as BUILTIN_NAMES, CONTEXTUAL_KEYWORDS, KEYWORDS, STATEMENTS } from "../easyc.ts";
 
 const TYPES = new Set(["INTEGER", "REAL", "BOOLEAN", "STRING"]);
 const CONSTANTS = new Set(["TRUE", "FALSE"]);
-const BUILTINS = new Set(["LENGTH", "CHARACTER", "SUBSTR", "FIX", "FLOAT"]);
+const BUILTINS = new Set(BUILTIN_NAMES);
 
 export function escHtml(s: string): string {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -72,7 +72,7 @@ export function highlightEasy(text: string): string {
                 ? "hl-t"
                 : CONSTANTS.has(word)
                   ? "hl-n"
-                  : KEYWORDS.has(word)
+                  : KEYWORDS.has(word) || STATEMENTS.has(word) || CONTEXTUAL_KEYWORDS.has(word)
                     ? "hl-k"
                     : BUILTINS.has(word)
                       ? "hl-p"

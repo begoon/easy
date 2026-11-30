@@ -1,0 +1,4 @@
+PROGRAM Broken:
+  DECLARE n INTEGER;
+  SET n := ;
+END PROGRAM Broken;

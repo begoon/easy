@@ -46,8 +46,11 @@ CLI is invoked as `easyc` (or `npx @begoon/easyc`).
 - `bun run build` — bundle `easyc.ts` to `dist/easyc.js` for the npm CLI.
 - `just release` — from a clean `main`: compile-only tests, `npm version
   patch`, commit `chore: bump npm release to X.Y.Z`, tag `vX.Y.Z`, push.
-  The tag runs `.github/workflows/publish.yml`, which uploads through npm
-  trusted publishing (GitHub OIDC, no token; provenance attached). The
+  The tag runs `.github/workflows/publish.yml`: a `check` job (tag equals
+  `package.json` version, tag is on `main`, full `bun run test.ts`), then
+  an `npm` job in the `npm` GitHub environment that uploads through npm
+  trusted publishing (GitHub OIDC, no token; provenance attached). Actions
+  in both workflows are pinned to commit SHAs. The
   npmjs.com trusted publisher names `begoon/easy` + `publish.yml`, so
   renaming the workflow breaks publishing. `--access public` stays because
   scoped packages default to private.
@@ -89,13 +92,46 @@ CLI is invoked as `easyc` (or `npx @begoon/easyc`).
   `docs/examples.js` and ship `docs/examples/<name>.input`.
 - **Easy highlighting**: `docs/highlight-easy.ts` draws into a `<pre>`
   behind the transparent `#source` textarea; both must share font,
-  padding and `white-space`. Keywords come from `easyc.ts`'s exported
-  `KEYWORDS`.
+  padding and `white-space`. Keywords and builtins come from `easyc.ts`'s
+  exported `KEYWORDS`, `STATEMENTS`, `CONTEXTUAL_KEYWORDS` and `BUILTINS`.
 - **Runtime source modal**: the first-line `#include "runtime.c"` in the
   C pane is rendered as a clickable `.hl-include` span with
   `data-runtime-link`. Click delegation on `#c-output` opens `#source-modal`
   which lazy-fetches `docs/runtime.c` (copied there by `build:playground`)
   and renders it with the same highlighter. Esc and backdrop-click close.
+
+## VS Code extension (`vscode/`)
+
+- VS Code Marketplace id `alexander-demin.easy-lang`
+  (replaces the separate `easy-vscode` and `easy-lsp` repos). It has its own
+  `package.json` and `bun.lock`; it is not part of the npm package.
+- `vscode/grammar.ts` generates `syntaxes/easy.tmLanguage.json` from
+  `easyc.ts`'s exported `KEYWORDS`, `STATEMENTS`, `CONTEXTUAL_KEYWORDS`
+  and `BUILTINS`; its lexical rules mirror `Lexer` (`""` in strings, nested
+  `/* */`, `Lexer.number()` quirks). Never edit the JSON by hand: run
+  `just vscode-grammar`.
+- `just test-vscode` (in CI) fails if the grammar is stale, and colours every
+  `tests/*/test.easy` plus `vscode/fixtures/*.easy` with vscode-textmate,
+  checking each character's scope against the compiler's tokens.
+- Language server: `vscode/src/server.ts` (vscode-languageserver) runs
+  `src/analysis.ts`, which calls `generateC(compiler)` on each change and
+  derives diagnostics (first compiler error, located via `ParseError.token`
+  or the `file:line:col` in the message), hover and go-to-definition.
+  Names resolve through `Token.scope`, which `Parser.eat/accept` records.
+  `src/extension.ts` is the client. `bun run build` bundles both into
+  `out/` (CJS, `vscode` external, no identifier minification: `easyType()`
+  relies on class names). `test-lsp.ts` checks the corpus, hover/definition
+  on `fixtures/lsp/hover.easy`, error ranges, and the bundled server over stdio.
+- Publishing: `.github/workflows/publish-vscode.yml`, run by hand on `main`
+  (`just package-vscode` = dry run with the `.vsix` as an artifact,
+  `just release-vscode` = publish). `vsce publish --oidc` uses Marketplace
+  trusted publishing; the `alexander-demin` publisher authorizes
+  `begoon/easy` + `publish-vscode.yml` (environment empty), so renaming the
+  workflow breaks publishing. The version comes from `vscode/package.json`,
+  independent of the npm version.
+- When adding a keyword, builtin or word the parser matches by text, update
+  those exports in `easyc.ts`; the playground (`docs/highlight-easy.ts`) and
+  the grammar both read them.
 
 ## Conventions that matter
 

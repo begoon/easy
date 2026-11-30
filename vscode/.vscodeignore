@@ -1,0 +1,9 @@
+.gitignore
+fixtures/**
+node_modules/**
+grammar.ts
+test-grammar.ts
+bun.lock
+*.vsix
+src/**
+test-lsp.ts
