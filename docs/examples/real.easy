@@ -4,4 +4,6 @@ PROGRAM Real:
   SET a := 2.0;
   SET a := 2.e3;
   SET a := 12.34e-5;
+  SET a := 1.5+2.0;
+  SET a := a-1.25e+1;
 END PROGRAM Real;

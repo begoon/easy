@@ -16,6 +16,7 @@ PROGRAM Edge:
   SET t := "a\";                  // no backslash escapes: this string ends here
   SET s := "/* not a comment */";
   SET r := 1.5; SET r := 2e10; SET r := 3.25e-4; SET r := 7.;
+  SET r := 1.5+2; SET r := 2.5-n; SET r := 4e+2; SET r := 6e; SET r := 8.e;
   SET n := FLOOR(r) + FIX(r) MOD 3;
   SET n := LENGTH(s || t);
   SET s := SUBSTR(s, 1, 2) || CHARACTER(65);

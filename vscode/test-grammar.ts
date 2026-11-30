@@ -1,7 +1,7 @@
 // Cross-checks the TextMate grammar against the compiler's lexer. Every
 // tests/*/test.easy and vscode/fixtures/*.easy is tokenised by both, and
 // each character must get a scope that agrees with the lexer:
-//   KEYWORD (and REPEAT/REPENT/TO) -> keyword / storage.type / constant.language
+//   KEYWORD (and REPEAT/REPENT)  -> keyword / storage.type / constant.language
 //   IDENT                        -> not keyword, string, comment or number
 //   INTEGER / REAL               -> constant.numeric over the whole token
 //   STRING                       -> string over the whole literal, quotes included
@@ -15,7 +15,7 @@ import { createRequire } from "node:module";
 import * as path from "node:path";
 import * as oniguruma from "vscode-oniguruma";
 import * as vsctm from "vscode-textmate";
-import { Compiler, CONTEXTUAL_KEYWORDS, InputText, STATEMENTS, type Token } from "../easyc.ts";
+import { Compiler, InputText, STATEMENTS, type Token } from "../easyc.ts";
 import { grammar as generate } from "./grammar.ts";
 
 const root = path.join(import.meta.dir, "..");
@@ -100,7 +100,7 @@ function check(file: string): string[] {
             const keyword = KEYWORDISH.some((p) => has(s, p));
             const plain = !has(s, "string.") && !has(s, "comment.") && !has(s, "constant.numeric.");
             let want = "";
-            if (token.type === "KEYWORD" || (token.type === "IDENT" && (STATEMENTS.has(token.value) || CONTEXTUAL_KEYWORDS.has(token.value)))) {
+            if (token.type === "KEYWORD" || (token.type === "IDENT" && STATEMENTS.has(token.value))) {
                 if (!keyword) want = "a keyword";
             } else if (token.type === "IDENT") {
                 if (keyword || !plain) want = "an identifier";

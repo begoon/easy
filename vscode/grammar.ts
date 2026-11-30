@@ -3,23 +3,21 @@
 // Lexer:
 //   - strings are "..." with "" as an embedded quote, no backslash escapes;
 //   - /* */ comments nest, // runs to the end of the line;
-//   - numbers are digits, optionally followed by "." or "e" and then any of
-//     digits, "+", "-", "e", "E" (Lexer.number(), quirks included).
+//   - numbers are digits, an optional "." with optional digits, and an
+//     optional exponent: e/E, an optional sign and at least one digit.
 //
 //   bun grammar.ts           write the grammar
 //   bun grammar.ts --check   fail if the committed grammar is out of date
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { BUILTINS, CONTEXTUAL_KEYWORDS, KEYWORDS, STATEMENTS } from "../easyc.ts";
+import { BUILTINS, KEYWORDS, STATEMENTS } from "../easyc.ts";
 
 const TYPES = ["INTEGER", "REAL", "BOOLEAN", "STRING"];
 const CONSTANTS = ["TRUE", "FALSE"];
 const OPERATOR_WORDS = ["NOT", "MOD", "XOR"];
 
-const words = [
-    ...new Set([...KEYWORDS, ...CONTEXTUAL_KEYWORDS, ...[...STATEMENTS].filter((s) => /^[A-Z]+$/.test(s))]),
-];
+const words = [...new Set([...KEYWORDS, ...[...STATEMENTS].filter((s) => /^[A-Z]+$/.test(s))])];
 for (const w of [...TYPES, ...CONSTANTS, ...OPERATOR_WORDS]) {
     if (!KEYWORDS.has(w)) throw new Error(`${w} is no longer an easyc.ts keyword`);
 }
@@ -62,8 +60,8 @@ export function grammar() {
             },
             numbers: {
                 patterns: [
-                    { name: "constant.numeric.float.easy", match: "\\b\\d+[.eE][\\d+\\-eE]*" },
-                    { name: "constant.numeric.integer.easy", match: "\\b\\d+\\b" },
+                    { name: "constant.numeric.float.easy", match: "\\b\\d+(?:\\.\\d*(?:[eE][+-]?\\d+)?|[eE][+-]?\\d+)" },
+                    { name: "constant.numeric.integer.easy", match: "\\b\\d+" },
                 ],
             },
             declarations: {
