@@ -19,7 +19,7 @@ tests/hw/test.easy:5:1   KEYWORD  FOR
 tests/hw/test.easy:5:5   IDENT    a      
 tests/hw/test.easy:5:7   SYMBOL   :=     
 tests/hw/test.easy:5:10  INTEGER  0      
-tests/hw/test.easy:5:12  IDENT    TO     
+tests/hw/test.easy:5:12  KEYWORD  TO     
 tests/hw/test.easy:5:15  INTEGER  10     
 tests/hw/test.easy:5:18  KEYWORD  DO     
 tests/hw/test.easy:6:3   KEYWORD  OUTPUT 

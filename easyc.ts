@@ -117,6 +117,7 @@ const KEYWORDS = new Set([
     "FOR",
     "WHILE",
     "BY",
+    "TO",
     "DO",
     //
     "SELECT",
@@ -153,11 +154,6 @@ const STATEMENTS = new Set([
     "BEGIN",
     ";",
 ]);
-
-// Words the parser matches by their text although they are not KEYWORDS:
-// `FOR i := 1 TO n` accepts TO as an identifier. Editors colour them as
-// keywords.
-const CONTEXTUAL_KEYWORDS = new Set(["TO"]);
 
 const SYMBOLS = new Set("+ - * / | & ( ) [ ] ; , . : := = <> < <= > >= ||".split(" ").filter(Boolean));
 
@@ -1285,20 +1281,34 @@ class Lexer {
     number(): Token {
         const { line, character } = this;
         let value = "";
-        while (/\d/.test(this.current())) {
-            value += this.current();
-            this.advance();
-        }
-        if (this.current() === "." || this.current().toLowerCase() === "e") {
-            value += this.current();
-            this.advance();
-            while (/\d/.test(this.current()) || /[+\-eE]/.test(this.current())) {
+        const digits = () => {
+            while (/\d/.test(this.current())) {
                 value += this.current();
                 this.advance();
             }
-            return new Token("REAL", value, line, character, this.context);
+        };
+        digits();
+        let real = false;
+        if (this.current() === ".") {
+            real = true;
+            value += ".";
+            this.advance();
+            digits();
         }
-        return new Token("INTEGER", value, line, character, this.context);
+        // An exponent is e/E, an optional sign and at least one digit, so in
+        // `1.5+2` the + is an operator, not part of the number.
+        const sign = /[+\-]/.test(this.peek()) ? 1 : 0;
+        if (/[eE]/.test(this.current()) && /\d/.test(this.peek(1 + sign))) {
+            real = true;
+            value += this.current();
+            this.advance();
+            if (sign) {
+                value += this.current();
+                this.advance();
+            }
+            digits();
+        }
+        return new Token(real ? "REAL" : "INTEGER", value, line, character, this.context);
     }
 
     ident_or_keyword(): Token {
@@ -2276,7 +2286,7 @@ export function generateC(compiler: Compiler): string {
 // Names of the builtin functions, for editors (playground, VS Code grammar).
 const BUILTINS: readonly string[] = Object.keys(builtinFunctions());
 
-export { ParseError, LexerError, CompilerError, GenerateError, KEYWORDS, STATEMENTS, CONTEXTUAL_KEYWORDS, BUILTINS, Compiler, InputText };
+export { ParseError, LexerError, CompilerError, GenerateError, KEYWORDS, STATEMENTS, BUILTINS, Compiler, InputText };
 export type { Token };
 
 export function run(argv: string[]) {

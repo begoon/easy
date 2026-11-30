@@ -72,6 +72,48 @@
               }
             ],
             "expr": "12.34e-5"
+          },
+          {
+            "type": "assignment_statement",
+            "targets": [
+              {
+                "type": "target",
+                "var": {
+                  "type": "variable",
+                  "base": "a",
+                  "parts": []
+                }
+              }
+            ],
+            "expr": {
+              "type": "add_expr",
+              "head": "1.5",
+              "op": "+",
+              "rhs": "2.0"
+            }
+          },
+          {
+            "type": "assignment_statement",
+            "targets": [
+              {
+                "type": "target",
+                "var": {
+                  "type": "variable",
+                  "base": "a",
+                  "parts": []
+                }
+              }
+            ],
+            "expr": {
+              "type": "add_expr",
+              "head": {
+                "type": "variable",
+                "base": "a",
+                "parts": []
+              },
+              "op": "-",
+              "rhs": "1.25e+1"
+            }
           }
         ]
       },

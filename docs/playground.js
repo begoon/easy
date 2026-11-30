@@ -741,6 +741,7 @@ var KEYWORDS = new Set([
   "FOR",
   "WHILE",
   "BY",
+  "TO",
   "DO",
   "SELECT",
   "CASE",
@@ -770,7 +771,6 @@ var STATEMENTS = new Set([
   "BEGIN",
   ";"
 ]);
-var CONTEXTUAL_KEYWORDS = new Set(["TO"]);
 var SYMBOLS = new Set("+ - * / | & ( ) [ ] ; , . : := = <> < <= > >= ||".split(" ").filter(Boolean));
 
 class Context {
@@ -904,6 +904,7 @@ class Token {
   line;
   character;
   context;
+  scope;
   constructor(type, value, line, character, context) {
     this.type = type;
     this.value = value;
@@ -1796,20 +1797,32 @@ class Lexer {
   number() {
     const { line, character } = this;
     let value = "";
-    while (/\d/.test(this.current())) {
-      value += this.current();
-      this.advance();
-    }
-    if (this.current() === "." || this.current().toLowerCase() === "e") {
-      value += this.current();
-      this.advance();
-      while (/\d/.test(this.current()) || /[+\-eE]/.test(this.current())) {
+    const digits = () => {
+      while (/\d/.test(this.current())) {
         value += this.current();
         this.advance();
       }
-      return new Token("REAL", value, line, character, this.context);
+    };
+    digits();
+    let real = false;
+    if (this.current() === ".") {
+      real = true;
+      value += ".";
+      this.advance();
+      digits();
     }
-    return new Token("INTEGER", value, line, character, this.context);
+    const sign = /[+\-]/.test(this.peek()) ? 1 : 0;
+    if (/[eE]/.test(this.current()) && /\d/.test(this.peek(1 + sign))) {
+      real = true;
+      value += this.current();
+      this.advance();
+      if (sign) {
+        value += this.current();
+        this.advance();
+      }
+      digits();
+    }
+    return new Token(real ? "REAL" : "INTEGER", value, line, character, this.context);
   }
   ident_or_keyword() {
     const { line, character } = this;
@@ -2011,6 +2024,7 @@ class Parser {
     const kinds = Array.isArray(kind) ? kind : [kind];
     const token = this.current();
     if (kinds.includes(token.type) || kinds.includes(token.value)) {
+      token.scope = this.scope();
       this.i += 1;
       return token;
     }
@@ -2021,6 +2035,7 @@ class Parser {
     const kinds = Array.isArray(kind) ? kind : [kind];
     const token = this.current();
     if (kinds.includes(token.type) || kinds.includes(token.value)) {
+      token.scope = this.scope();
       this.i += 1;
       return token;
     }
@@ -2647,8 +2662,11 @@ class Compiler {
   }
 }
 function compileToC(source, filename = "source.easy") {
-  const compiler = new Compiler(new InputText({ text: source, filename }));
+  return generateC(new Compiler(new InputText({ text: source, filename })));
+}
+function generateC(compiler) {
   const context = compiler.context;
+  const source = context.text.text;
   const firstLine = source.split(/\r?\n/)[0]?.trim() ?? "";
   if (firstLine.startsWith("//flags ")) {
     const pairs = firstLine.split(/\s+/).slice(1);
@@ -2692,7 +2710,7 @@ var BUILTINS = Object.keys(builtinFunctions());
 if (false) {}
 
 // docs/build-info.ts
-var BUILD_TIME = "2026-11-30 16:32:29";
+var BUILD_TIME = "2026-11-30 16:58:53";
 
 // runtime.c
 var runtime_default = `#if defined(__linux__)
@@ -3184,7 +3202,7 @@ function stringEnd(text, i) {
   }
   return text.length;
 }
-var NUMBER = /\d+(?:[.eE][\d+\-eE]*)?/y;
+var NUMBER = /\d+(?:\.\d*)?(?:[eE][+-]?\d+)?/y;
 var WORD = /[A-Za-z_][A-Za-z0-9_]*/y;
 function matchAt(re, text, i) {
   re.lastIndex = i;
@@ -3212,7 +3230,7 @@ function highlightEasy(text) {
       emit(i + matchAt(NUMBER, text, i).length, "hl-n");
     } else if (/[A-Za-z_]/.test(c)) {
       const word = matchAt(WORD, text, i);
-      const cls = TYPES.has(word) ? "hl-t" : CONSTANTS.has(word) ? "hl-n" : KEYWORDS.has(word) || STATEMENTS.has(word) || CONTEXTUAL_KEYWORDS.has(word) ? "hl-k" : BUILTINS2.has(word) ? "hl-p" : "";
+      const cls = TYPES.has(word) ? "hl-t" : CONSTANTS.has(word) ? "hl-n" : KEYWORDS.has(word) || STATEMENTS.has(word) ? "hl-k" : BUILTINS2.has(word) ? "hl-p" : "";
       if (cls)
         emit(i + word.length, cls);
       else

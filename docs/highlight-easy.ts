@@ -3,7 +3,7 @@
 // string or comment simply runs to the end of the text, so the editor
 // stays coloured while the user is mid-edit.
 
-import { BUILTINS as BUILTIN_NAMES, CONTEXTUAL_KEYWORDS, KEYWORDS, STATEMENTS } from "../easyc.ts";
+import { BUILTINS as BUILTIN_NAMES, KEYWORDS, STATEMENTS } from "../easyc.ts";
 
 const TYPES = new Set(["INTEGER", "REAL", "BOOLEAN", "STRING"]);
 const CONSTANTS = new Set(["TRUE", "FALSE"]);
@@ -41,7 +41,7 @@ function stringEnd(text: string, i: number): number {
     return text.length;
 }
 
-const NUMBER = /\d+(?:[.eE][\d+\-eE]*)?/y;
+const NUMBER = /\d+(?:\.\d*)?(?:[eE][+-]?\d+)?/y;
 const WORD = /[A-Za-z_][A-Za-z0-9_]*/y;
 
 function matchAt(re: RegExp, text: string, i: number): string {
@@ -72,7 +72,7 @@ export function highlightEasy(text: string): string {
                 ? "hl-t"
                 : CONSTANTS.has(word)
                   ? "hl-n"
-                  : KEYWORDS.has(word) || STATEMENTS.has(word) || CONTEXTUAL_KEYWORDS.has(word)
+                  : KEYWORDS.has(word) || STATEMENTS.has(word)
                     ? "hl-k"
                     : BUILTINS.has(word)
                       ? "hl-p"

@@ -65,11 +65,11 @@
             "patterns": [
                 {
                     "name": "constant.numeric.float.easy",
-                    "match": "\\b\\d+[.eE][\\d+\\-eE]*"
+                    "match": "\\b\\d+(?:\\.\\d*(?:[eE][+-]?\\d+)?|[eE][+-]?\\d+)"
                 },
                 {
                     "name": "constant.numeric.integer.easy",
-                    "match": "\\b\\d+\\b"
+                    "match": "\\b\\d+"
                 }
             ]
         },

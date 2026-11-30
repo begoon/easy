@@ -93,7 +93,7 @@ CLI is invoked as `easyc` (or `npx @begoon/easyc`).
 - **Easy highlighting**: `docs/highlight-easy.ts` draws into a `<pre>`
   behind the transparent `#source` textarea; both must share font,
   padding and `white-space`. Keywords and builtins come from `easyc.ts`'s
-  exported `KEYWORDS`, `STATEMENTS`, `CONTEXTUAL_KEYWORDS` and `BUILTINS`.
+  exported `KEYWORDS`, `STATEMENTS` and `BUILTINS`.
 - **Runtime source modal**: the first-line `#include "runtime.c"` in the
   C pane is rendered as a clickable `.hl-include` span with
   `data-runtime-link`. Click delegation on `#c-output` opens `#source-modal`
@@ -106,9 +106,9 @@ CLI is invoked as `easyc` (or `npx @begoon/easyc`).
   (replaces the separate `easy-vscode` and `easy-lsp` repos). It has its own
   `package.json` and `bun.lock`; it is not part of the npm package.
 - `vscode/grammar.ts` generates `syntaxes/easy.tmLanguage.json` from
-  `easyc.ts`'s exported `KEYWORDS`, `STATEMENTS`, `CONTEXTUAL_KEYWORDS`
-  and `BUILTINS`; its lexical rules mirror `Lexer` (`""` in strings, nested
-  `/* */`, `Lexer.number()` quirks). Never edit the JSON by hand: run
+  `easyc.ts`'s exported `KEYWORDS`, `STATEMENTS` and `BUILTINS`; its
+  lexical rules mirror `Lexer` (`""` in strings, nested `/* */`,
+  `Lexer.number()`). Never edit the JSON by hand: run
   `just vscode-grammar`.
 - `just test-vscode` (in CI) fails if the grammar is stale, and colours every
   `tests/*/test.easy` plus `vscode/fixtures/*.easy` with vscode-textmate,
@@ -129,7 +129,7 @@ CLI is invoked as `easyc` (or `npx @begoon/easyc`).
   `begoon/easy` + `publish-vscode.yml` (environment empty), so renaming the
   workflow breaks publishing. The version comes from `vscode/package.json`,
   independent of the npm version.
-- When adding a keyword, builtin or word the parser matches by text, update
+- When adding a keyword or builtin, update
   those exports in `easyc.ts`; the playground (`docs/highlight-easy.ts`) and
   the grammar both read them.
 

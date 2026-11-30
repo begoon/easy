@@ -208,7 +208,7 @@ tests/sieve/test.easy:33:5   KEYWORD  FOR
 tests/sieve/test.easy:33:9   IDENT    i                             
 tests/sieve/test.easy:33:11  SYMBOL   :=                            
 tests/sieve/test.easy:33:14  INTEGER  1                             
-tests/sieve/test.easy:33:16  IDENT    TO                            
+tests/sieve/test.easy:33:16  KEYWORD  TO                            
 tests/sieve/test.easy:33:19  IDENT    topnum                        
 tests/sieve/test.easy:33:26  KEYWORD  DO                            
 tests/sieve/test.easy:33:29  KEYWORD  SET                           
@@ -236,7 +236,7 @@ tests/sieve/test.easy:35:5   KEYWORD  FOR
 tests/sieve/test.easy:35:9   IDENT    i                             
 tests/sieve/test.easy:35:11  SYMBOL   :=                            
 tests/sieve/test.easy:35:14  INTEGER  2                             
-tests/sieve/test.easy:35:16  IDENT    TO                            
+tests/sieve/test.easy:35:16  KEYWORD  TO                            
 tests/sieve/test.easy:35:19  IDENT    limit                         
 tests/sieve/test.easy:35:25  KEYWORD  DO                            
 tests/sieve/test.easy:36:7   KEYWORD  IF                            
@@ -257,7 +257,7 @@ tests/sieve/test.easy:38:19  SYMBOL   *
 tests/sieve/test.easy:38:20  IDENT    i                             
 tests/sieve/test.easy:38:22  KEYWORD  BY                            
 tests/sieve/test.easy:38:25  IDENT    i                             
-tests/sieve/test.easy:38:27  IDENT    TO                            
+tests/sieve/test.easy:38:27  KEYWORD  TO                            
 tests/sieve/test.easy:38:30  IDENT    topnum                        
 tests/sieve/test.easy:38:37  KEYWORD  DO                            
 tests/sieve/test.easy:38:40  KEYWORD  SET                           
@@ -285,7 +285,7 @@ tests/sieve/test.easy:42:5   KEYWORD  FOR
 tests/sieve/test.easy:42:9   IDENT    i                             
 tests/sieve/test.easy:42:11  SYMBOL   :=                            
 tests/sieve/test.easy:42:14  INTEGER  1                             
-tests/sieve/test.easy:42:16  IDENT    TO                            
+tests/sieve/test.easy:42:16  KEYWORD  TO                            
 tests/sieve/test.easy:42:19  IDENT    topnum                        
 tests/sieve/test.easy:42:26  KEYWORD  DO                            
 tests/sieve/test.easy:43:7   KEYWORD  IF                            
