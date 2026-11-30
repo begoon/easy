@@ -2,12 +2,12 @@
   "name": "easy-lang",
   "displayName": "Easy",
   "description": "Syntax highlighting, compile errors as you type, hover and go to definition for Easy, the teaching language of Wetherell's 'Etudes for Programmers' (1978).",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "publisher": "alexander-demin",
   "icon": "images/icon.png",
   "galleryBanner": {
-    "color": "#1b2438",
+    "color": "#4A2C1A",
     "theme": "dark"
   },
   "license": "MIT",
