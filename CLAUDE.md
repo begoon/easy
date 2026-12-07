@@ -5,9 +5,10 @@ Wetherell's *Etudes for Programmers* (1978). Written in TypeScript, emits C,
 which Clang/GCC then compiles to a native binary. The `runtime.c` file is the
 bare-minimum runtime.
 
-Published on npm as **`@begoon/easyc`** (scoped; unscoped `easyc`/`easylc`/
-`easylang` were all rejected by npm's name-similarity filter). The bundled
-CLI is invoked as `easyc` (or `npx @begoon/easyc`).
+Published on npm as **`@begoon/easyc`** and **`@easyc/cc`** (same build, two
+names; unscoped `easyc`/`easylc`/`easylang` were all rejected by npm's
+name-similarity filter). The bundled CLI is invoked as `easyc` (or
+`npx @begoon/easyc`, `npx @easyc/cc`).
 
 ## Layout
 
@@ -48,14 +49,16 @@ CLI is invoked as `easyc` (or `npx @begoon/easyc`).
   patch`, commit `chore: bump npm release to X.Y.Z`, tag `vX.Y.Z`, push.
   The tag runs `.github/workflows/publish.yml`: a `check` job (tag equals
   `package.json` version, tag is on `main`, full `bun run test.ts`), then
-  an `npm` job in the `npm` GitHub environment that uploads through npm
+  an `npm` job (a matrix over `@begoon/easyc` and `@easyc/cc`; it runs
+  `npm pkg set name=...` before publishing, `package.json` keeps
+  `@begoon/easyc`) in the `npm` GitHub environment that uploads through npm
   trusted publishing (GitHub OIDC, no token; provenance attached). Actions
-  in both workflows are pinned to commit SHAs. The
+  in both workflows are pinned to commit SHAs. Each package's
   npmjs.com trusted publisher names `begoon/easy` + `publish.yml`, so
   renaming the workflow breaks publishing. `--access public` stays because
   scoped packages default to private.
-- Releases go **live directly**: the trusted publisher (`npm trust list
-  @begoon/easyc`) allows both `publish` and `stage publish`, with no
+- Releases go **live directly**: the trusted publishers (`npm trust list
+  @begoon/easyc`, `npm trust list @easyc/cc`) allows both `publish` and `stage publish`, with no
   environment set, and the workflow runs `npm publish`. A green run means
   the version is on npm (`npm view @begoon/easyc version --prefer-online`).
   To hold releases for 2FA approval instead, switch the workflow to

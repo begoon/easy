@@ -1,10 +1,12 @@
 name: publish
 
-# Uploads @begoon/easyc to npm when a v* tag is pushed (see `just release`).
+# Uploads the compiler to npm under two names, @begoon/easyc and @easyc/cc,
+# when a v* tag is pushed (see `just release`). Both are built from the same
+# commit; the npm job rewrites the "name" field in package.json for each.
 # Uses npm trusted publishing: GitHub's OIDC token authenticates the upload,
 # so there is no npm token in the repository or on any machine. npm attaches
-# provenance automatically. The trusted publisher on npmjs.com must name
-# this file, publish.yml, exactly.
+# provenance automatically. Each package's trusted publisher on npmjs.com
+# must name this file, publish.yml, exactly.
 #
 # The trusted publisher allows both `publish` and `stage publish`, with no
 # environment set. `npm publish` makes the version live at once; switch to
@@ -46,9 +48,14 @@ jobs:
     npm:
         needs: check
         runs-on: ubuntu-latest
+        strategy:
+            # One name failing to publish must not cancel the other.
+            fail-fast: false
+            matrix:
+                package: ["@begoon/easyc", "@easyc/cc"]
         environment:
             name: npm
-            url: https://www.npmjs.com/package/@begoon/easyc
+            url: https://www.npmjs.com/package/${{ matrix.package }}
         permissions:
             contents: read
             id-token: write
@@ -64,6 +71,10 @@ jobs:
             - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 26
+            - name: Set the package name to ${{ matrix.package }}
+              run: npm pkg set name="$PACKAGE"
+              env:
+                  PACKAGE: ${{ matrix.package }}
             # prepublishOnly runs the compile-only tests and builds dist/easyc.js.
             # --access public: scoped packages default to private.
             # --loglevel verbose: npm reports why a trusted-publishing (OIDC)
